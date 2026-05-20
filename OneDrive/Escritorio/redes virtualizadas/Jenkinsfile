@@ -1,0 +1,31 @@
+pipeline {
+    agent any
+
+    stages {
+        stage('Limpieza Previa') {
+            steps {
+                echo 'Buscando contenedores antiguos...'
+                // Detiene y elimina el contenedor si existe, ignora el error si no existe
+                sh 'docker stop samplerunning || true'
+                sh 'docker rm samplerunning || true'
+            }
+        }
+        
+        stage('Construcción y Despliegue') {
+            steps {
+                echo 'Iniciando la construcción de la imagen Docker...'
+                sh 'chmod +x build.sh'
+                sh './build.sh'
+            }
+        }
+    }
+    
+    post {
+        success {
+            echo '¡El pipeline se ejecutó correctamente! La infraestructura de seguridad está en línea.'
+        }
+        failure {
+            echo 'Error en el despliegue. Revisa los logs de los contenedores o la variable de entorno.'
+        }
+    }
+}
